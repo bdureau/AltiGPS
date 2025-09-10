@@ -6,7 +6,7 @@
 
 #include <I2Cdev.h>
 
-#include <Wire.h>
+//#include <Wire.h>
 
 #include "Bear_BMP085.h"
 
@@ -14,6 +14,7 @@ BMP085 bmp;
 //bool blinkState = true;
 //bool telemetryEnable = false;
 bool mainLoopEnable = true;
+//HardwareSerial Serial3(PB11, PB10);
 
 //long last_telem_time=0;
 //#include <nmea.h>

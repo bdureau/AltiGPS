@@ -1,6 +1,6 @@
 /*
-  Rocket GPS Logger ver 1.3
-  Copyright Boris du Reau 2012-2022
+  Rocket GPS Logger ver 1.8
+  Copyright Boris du Reau 2012-2025
   Description: Model Rocket GPS flight recorder. This will allow you to record your flight
   Author: Boris du Reau
   Date: January 2020
@@ -8,7 +8,7 @@
 
   You can use a stm32F103C board. I am using my STM32 altimeter board that has 2 serial ports.
 
-  GPS is on SerialGPS
+  GPS is on SerialGPS which is Serial3
 
   Major changes on version 1.0
   Initial version
@@ -16,7 +16,7 @@
   adding checksum
   Major changes on version 1.2
   Code review so that is compatible with the other altimeters
-  TODO:
+
   Major changes on version 1.3
   Code review for compatibility
   Major changes on version 1.4
@@ -27,6 +27,16 @@
   Fixes to the recording
   Major changes on version 1.7
   Adding GPS altitude and number of sat to the recording
+
+  Compiling the firmware:
+  You will need to download the following core
+  https://github.com/rogerclarkmelbourne/Arduino_STM32/wiki/Installation
+  and follow all instructions
+  version 1.6.12 of the core M3 need to be install
+  Use TinyGPS++ library version 1.1.0 this is required for some GPS to work
+
+  Choose "Generic STM32F103C board" to compile
+    TODO:
 */
 
 //Alti GPS config lib
@@ -214,6 +224,7 @@ void setup()
     writeConfigStruc();
   }
 
+//analogReadResolution(12);
   initAlti();
   // init Kalman filter
   KalmanInit();
@@ -223,7 +234,7 @@ void setup()
   //Init bluetooth (which is on Serial 1)
   SerialCom.begin(38400);
   //software pull up so that all bluetooth modules work!!!
-  pinMode(PB11, INPUT_PULLUP);
+  //pinMode(PB11, INPUT_PULLUP);
 
 
   //Init GPS serial port (Which is on Serial 3)
@@ -233,7 +244,18 @@ void setup()
   SerialGPS.print("$PMTK220,200*2C\r\n");
 
   while (!SerialCom);      // wait for Leonardo enumeration, others continue immediately
-  bmp.begin( config.altimeterResolution);
+  //bmp.begin( config.altimeterResolution);
+  if (!bmp.begin( config.altimeterResolution)) {
+    Serial.println("Could not find a valid BMP085 sensor, check wiring!");
+    while (1) {
+      shortBeep();
+      delay(500);
+      shortBeep();
+      delay(500);
+      longBeep();
+      delay(500);
+      }
+  }
 
   //Initialise the output pin
   pinMode(pyroOut1, OUTPUT);
